@@ -1,9 +1,9 @@
-#Goals
+# Goals
 - Learn api endpoint communcation
 - Learn HMI/GUI creation
 - eventually create pcb emulating realtime train locations
 
-#Entity object fed from api endpoint
+# Entity object fed from api endpoint
 
 entity
     id: train id
