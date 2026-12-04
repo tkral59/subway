@@ -1,7 +1,7 @@
 import requests
 from google.transit import gtfs_realtime_pb2
 
-url = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace"
+url = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs"
 
 response = requests.get(url, timeout=10)
 response.raise_for_status()

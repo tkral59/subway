@@ -21,96 +21,96 @@ REFRESH_INTERVAL = 15000
 
 class FeedSlave(QThread):
     data_rec = Signal(object)
-    error = Signal(str)
+    error_occured = Signal(str)
 
     def run(self):
 
-            try:
-                response = requests.get(
-                    FEED_URL,
-                    timeout=10
-                )
+        try:
+            response = requests.get(
+                FEED_URL,
+                timeout=10
+            )
 
-                response.raise_for_status()
+            response.raise_for_status()
 
-                feed = gtfs_realtime_pb2.FeedMessage()
-                feed.ParseFromString(response.content)
+            feed = gtfs_realtime_pb2.FeedMessage()
+            feed.ParseFromString(response.content)
 
-                rows=[]
+            rows=[]
 
-                trips = 0
-                cars = 0
-                alerts = 0
+            trips = 0
+            cars = 0
+            alerts = 0
 
-                for entity in feed.entity:
+            for entity in feed.entity:
 
-                    record_type = "Unkown"
-                    route = "" 
-                    trip_id = "" 
-                    start_time = ""
-                    stop_id = ""
-                    vehicle_id = ""
+                record_type = "Unkown"
+                route = "" 
+                trip_id = "" 
+                start_time = ""
+                stop_id = ""
+                vehicle_id = ""
 
-                    if entity.HasField("trip_update"):
+                if entity.HasField("trip_update"):
 
-                        trips += 1
-                        record_type = "Trip Update"
+                    trips += 1
+                    record_type = "Trip Update"
 
-                        trip = entity.trip_update.trip
-                        route = trip.route_id
-                        trip_id = trip.trip_id
-                        start_time = trip.start_time
+                    trip = entity.trip_update.trip
+                    route = trip.route_id
+                    trip_id = trip.trip_id
+                    start_time = trip.start_time
 
-                        if entity.trip_update.stop_time_update:
-                            stop_id=(
-                                entity.trip_update.stop_time_update[0].stop_id
-                            )
+                    if entity.trip_update.stop_time_update:
+                        stop_id=(
+                            entity.trip_update.stop_time_update[0].stop_id
+                        )
 
-                    elif entity.HasField("vehicle"):
+                elif entity.HasField("vehicle"):
 
-                        cars += 1
-                        record_type = "Vehicle"
+                    cars += 1
+                    record_type = "Vehicle"
 
-                        vehicle = entity.vehicle
+                    vehicle = entity.vehicle
 
-                        route = vehicle.trip.route_id
-                        trip_id = vehicle.trip.trip_id
-                        vehicle_id = vehicle.vehicle.id
+                    route = vehicle.trip.route_id
+                    trip_id = vehicle.trip.trip_id
+                    vehicle_id = vehicle.vehicle.id
 
-                    elif entity.HasField("alert"):
+                elif entity.HasField("alert"):
 
-                        alerts += 1
-                        record_type = "Alert"
+                    alerts += 1
+                    record_type = "Alert"
 
-                        rows.append([
-                            entity.id,
-                            record_type,
-                            route,
-                            trip_id,
-                            start_time,
-                            stop_id,
-                            vehicle_id
-                        ])
+                    rows.append([
+                        entity.id,
+                        record_type,
+                        route,
+                        trip_id,
+                        start_time,
+                        stop_id,
+                        vehicle_id
+                    ])
 
-                    timestamp = feed.header.timestamp
+                timestamp = feed.header.timestamp
 
-                    if timestamp:
-                        feed_time = datetime.fromtimestamp(
-                            timestamp
-                        ).strftime("%H:%M:%S")
-                    else:
-                        feed_time = "Unavailable"
+                if timestamp:
+                    feed_time = datetime.fromtimestamp(
+                        timestamp
+                    ).strftime("%H:%M:%S")
+                else:
+                    feed_time = "Unavailable"
 
-                    result = {
-                        "rows": rows,
-                        "trips": trips,
-                        "vehicles": cars,
-                        "alerts": alerts,
-                        "feed_time": feed_time,
-                        "version": feed.header.gtfs_realtime_version
-                    }
+                result = {
+                    "rows": rows,
+                    "trips": trips,
+                    "vehicles": cars,
+                    "alerts": alerts,
+                    "feed_time": feed_time,
+                    "version": feed.header.gtfs_realtime_version
+                }
 
-                    self.data_received.emit(result)
+                self.data_rec.emit(result)
 
-            except Exception as error:
-                self.error_occured.emit(str(error))
+        except Exception as error:
+            self.error_occured.emit(str(error))
